@@ -1,0 +1,106 @@
+cmake_minimum_required(VERSION 3.20)
+
+project(ocl_pinlib VERSION 0.1.0 LANGUAGES C CXX)
+
+find_package(Threads REQUIRED)
+
+set(OCL_LMDB_VENDOR_DIR "${CMAKE_CURRENT_SOURCE_DIR}/vendor/liblmdb")
+
+add_library(ocl_pinlib_lmdb STATIC
+  ${OCL_LMDB_VENDOR_DIR}/mdb.c
+  ${OCL_LMDB_VENDOR_DIR}/midl.c
+)
+
+target_include_directories(ocl_pinlib_lmdb
+  PUBLIC
+    $<BUILD_INTERFACE:${OCL_LMDB_VENDOR_DIR}>
+)
+
+set_target_properties(ocl_pinlib_lmdb PROPERTIES POSITION_INDEPENDENT_CODE ON)
+target_link_libraries(ocl_pinlib_lmdb PUBLIC Threads::Threads)
+
+add_library(ocl_pinlib STATIC
+  src/pinlib.cpp
+)
+
+set_target_properties(ocl_pinlib PROPERTIES POSITION_INDEPENDENT_CODE ON)
+
+target_include_directories(ocl_pinlib
+  PUBLIC
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+)
+
+target_compile_features(ocl_pinlib PUBLIC cxx_std_20)
+target_link_libraries(ocl_pinlib PUBLIC ocl_pinlib_lmdb)
+
+option(OCL_PINLIB_BUILD_SQLITE "Build OCL Pinlib SQLite module" ON)
+
+if(OCL_PINLIB_BUILD_SQLITE)
+  find_package(SQLite3)
+endif()
+
+if(OCL_PINLIB_BUILD_SQLITE AND SQLite3_FOUND)
+  if(NOT TARGET SQLite3::SQLite3)
+    add_library(SQLite3::SQLite3 UNKNOWN IMPORTED)
+    set_target_properties(SQLite3::SQLite3 PROPERTIES
+      IMPORTED_LOCATION "${SQLite3_LIBRARIES}"
+      INTERFACE_INCLUDE_DIRECTORIES "${SQLite3_INCLUDE_DIRS}"
+    )
+  endif()
+
+  add_library(ocl_pinlib_sqlite MODULE
+    src/pinlib_sqlite.cpp
+  )
+  target_compile_features(ocl_pinlib_sqlite PRIVATE cxx_std_20)
+  target_include_directories(ocl_pinlib_sqlite PRIVATE ${SQLite3_INCLUDE_DIRS})
+  target_link_libraries(ocl_pinlib_sqlite PRIVATE ocl_pinlib SQLite3::SQLite3)
+  set_target_properties(ocl_pinlib_sqlite PROPERTIES
+    PREFIX ""
+    OUTPUT_NAME "ocl_pinlib"
+  )
+  if(MSVC)
+    target_compile_options(ocl_pinlib_sqlite PRIVATE /W4)
+  else()
+    target_compile_options(ocl_pinlib_sqlite PRIVATE -Wall -Wextra -Wpedantic)
+  endif()
+endif()
+
+if(MSVC)
+  target_compile_options(ocl_pinlib PRIVATE /W4)
+else()
+  target_compile_options(ocl_pinlib PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+
+option(OCL_PINLIB_BUILD_TESTS "Build OCL Pinlib native tests" ON)
+
+if(OCL_PINLIB_BUILD_TESTS)
+  enable_testing()
+  add_executable(ocl_pinlib_test
+    tests/pinlib_test.cpp
+  )
+  target_link_libraries(ocl_pinlib_test PRIVATE ocl_pinlib)
+  add_test(NAME ocl_pinlib_test COMMAND ocl_pinlib_test)
+
+  add_executable(ocl_pinlib_perf_test
+    tests/pinlib_perf_test.cpp
+  )
+  target_link_libraries(ocl_pinlib_perf_test PRIVATE ocl_pinlib)
+  add_test(NAME ocl_pinlib_perf_test COMMAND ocl_pinlib_perf_test)
+  set_tests_properties(ocl_pinlib_perf_test PROPERTIES
+    LABELS "pinlib;perf"
+    SKIP_RETURN_CODE 77
+  )
+
+  if(SQLite3_FOUND)
+    add_executable(ocl_pinlib_sqlite_test
+      src/pinlib_sqlite.cpp
+      tests/pinlib_sqlite_test.cpp
+    )
+    target_link_libraries(ocl_pinlib_sqlite_test PRIVATE ocl_pinlib SQLite3::SQLite3)
+    target_compile_features(ocl_pinlib_sqlite_test PRIVATE cxx_std_20)
+    target_compile_definitions(ocl_pinlib_sqlite_test PRIVATE
+      SQLITE_CORE
+    )
+    add_test(NAME ocl_pinlib_sqlite_test COMMAND ocl_pinlib_sqlite_test)
+  endif()
+endif()
