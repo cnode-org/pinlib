@@ -90,6 +90,15 @@ if(OCL_PINLIB_BUILD_TESTS)
   target_link_libraries(ocl_pinlib_c_abi_test PRIVATE ocl_pinlib)
   add_test(NAME ocl_pinlib_c_abi_test COMMAND ocl_pinlib_c_abi_test)
 
+  add_executable(ocl_pinlib_fixture_test
+    tests/pinlib_fixture_test.cpp
+  )
+  target_link_libraries(ocl_pinlib_fixture_test PRIVATE ocl_pinlib)
+  add_test(NAME ocl_pinlib_fixture_test COMMAND ocl_pinlib_fixture_test)
+  set_tests_properties(ocl_pinlib_fixture_test PROPERTIES
+    SKIP_RETURN_CODE 77
+  )
+
   add_executable(ocl_pinlib_perf_test
     tests/pinlib_perf_test.cpp
   )
