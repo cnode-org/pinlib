@@ -70,6 +70,25 @@ To disable the optional SQLite module:
 cmake -S . -B build -DOCL_PINLIB_BUILD_SQLITE=OFF
 ```
 
+## Supported build environments
+
+Pinlib requires CMake 3.20 or newer, a C++20 compiler, pthreads, and a
+C11-compatible C compiler for the public header and vendored LMDB. SQLite3 is
+required only when the optional SQLite module is enabled.
+
+The project currently verifies these environments:
+
+| Environment | Toolchain | Coverage |
+|---|---|---|
+| Ubuntu GitHub runner | GCC | Build and test |
+| macOS GitHub runner | Apple Clang | Build and test |
+| Ubuntu GitHub runner | Clang | AddressSanitizer and UndefinedBehaviorSanitizer builds |
+| Debian development host | GCC and system SQLite3 | Build, install, consumer, and test checks |
+
+Other platforms and compilers may work, but are not currently part of the
+verified support matrix. The C ABI is intended to be consumable from C or C++;
+the native implementation itself requires C++20.
+
 ## Layout
 
 ```text
