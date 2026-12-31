@@ -24,3 +24,43 @@ jobs:
 
       - name: Test
         run: ctest --test-dir build --output-on-failure
+
+  sanitizers:
+    name: ${{ matrix.sanitizer }} sanitizer
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - sanitizer: AddressSanitizer
+            flags: -fsanitize=address -fno-omit-frame-pointer
+            options: abort_on_error=1:detect_leaks=1
+          - sanitizer: UndefinedBehaviorSanitizer
+            flags: -fsanitize=undefined -fno-omit-frame-pointer
+            options: print_stacktrace=1:halt_on_error=1
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure
+        env:
+          CC: clang
+          CXX: clang++
+          SANITIZER_FLAGS: ${{ matrix.flags }}
+        run: >-
+          cmake -S . -B build-sanitized
+          -DOCL_PINLIB_BUILD_SQLITE=ON
+          -DCMAKE_BUILD_TYPE=Debug
+          -DCMAKE_C_FLAGS="$SANITIZER_FLAGS"
+          -DCMAKE_CXX_FLAGS="$SANITIZER_FLAGS"
+          -DCMAKE_EXE_LINKER_FLAGS="$SANITIZER_FLAGS"
+          -DCMAKE_SHARED_LINKER_FLAGS="$SANITIZER_FLAGS"
+
+      - name: Build
+        run: cmake --build build-sanitized --parallel
+
+      - name: Test
+        env:
+          ASAN_OPTIONS: ${{ matrix.options }}
+          UBSAN_OPTIONS: ${{ matrix.options }}
+        run: ctest --test-dir build-sanitized --output-on-failure
