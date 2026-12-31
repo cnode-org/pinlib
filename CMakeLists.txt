@@ -13,6 +13,15 @@ add_library(ocl_pinlib_lmdb STATIC
   ${OCL_LMDB_VENDOR_DIR}/midl.c
 )
 
+# LMDB accesses memory-mapped database pages through its own page structures.
+# UBSan reports those intentional casts as alignment violations inside the
+# vendored implementation; keep sanitizer instrumentation on Pinlib and tests.
+set_source_files_properties(
+  ${OCL_LMDB_VENDOR_DIR}/mdb.c
+  ${OCL_LMDB_VENDOR_DIR}/midl.c
+  PROPERTIES COMPILE_OPTIONS "-fno-sanitize=undefined"
+)
+
 target_include_directories(ocl_pinlib_lmdb
   PUBLIC
     $<BUILD_INTERFACE:${OCL_LMDB_VENDOR_DIR}>
