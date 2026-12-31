@@ -16,6 +16,23 @@ It provides a small C ABI and a C++ implementation over LMDB for:
 
 Pinlib owns managed local material storage. It does not decide corpus membership, source custody, image semantics, colour conversion, render policy or application state.
 
+## Boundary and standalone use
+
+Pinlib is a storage primitive, not a general LMDB wrapper and not a colour or image
+library. A caller supplies an opaque object key and the material associated with it;
+Pinlib provides transactional publication, immutable reads, chunking, range-backed and
+linked material, lock/recovery handling, dependency bookkeeping, integrity inspection,
+and garbage-collection planning.
+
+The caller remains responsible for object identity, naming, provenance, metadata,
+domain policy, and deciding when an object belongs in its catalogue. In OCL/Colordisk,
+those responsibilities belong above Pinlib. Other applications can use the same
+storage contract for arbitrary content-addressed artifacts such as cached results,
+media, documents, or dataset fragments.
+
+The SQLite module is an optional inspection adapter. Its `material` vocabulary is a
+convenience surface and does not define the core Pinlib storage contract.
+
 ## Build
 
 Requirements:

@@ -81,6 +81,12 @@ if(OCL_PINLIB_BUILD_TESTS)
   target_link_libraries(ocl_pinlib_test PRIVATE ocl_pinlib)
   add_test(NAME ocl_pinlib_test COMMAND ocl_pinlib_test)
 
+  add_executable(ocl_pinlib_c_abi_test
+    tests/pinlib_c_abi_test.c
+  )
+  target_link_libraries(ocl_pinlib_c_abi_test PRIVATE ocl_pinlib)
+  add_test(NAME ocl_pinlib_c_abi_test COMMAND ocl_pinlib_c_abi_test)
+
   add_executable(ocl_pinlib_perf_test
     tests/pinlib_perf_test.cpp
   )
