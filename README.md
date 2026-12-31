@@ -97,6 +97,7 @@ The native format and ownership boundary are documented in:
 
 - [Pinlib specification](docs/pinlib.md)
 - [Native pin format](docs/native-pin-format.md)
+- [C API contract](docs/c-api.md)
 
 ## Status
 
