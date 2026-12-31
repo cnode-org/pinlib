@@ -3,6 +3,8 @@ cmake_minimum_required(VERSION 3.20)
 project(ocl_pinlib VERSION 0.1.0 LANGUAGES C CXX)
 
 find_package(Threads REQUIRED)
+include(GNUInstallDirs)
+include(CMakePackageConfigHelpers)
 
 set(OCL_LMDB_VENDOR_DIR "${CMAKE_CURRENT_SOURCE_DIR}/vendor/liblmdb")
 
@@ -28,6 +30,7 @@ set_target_properties(ocl_pinlib PROPERTIES POSITION_INDEPENDENT_CODE ON)
 target_include_directories(ocl_pinlib
   PUBLIC
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+    $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
 )
 
 target_compile_features(ocl_pinlib PUBLIC cxx_std_20)
@@ -110,3 +113,51 @@ if(OCL_PINLIB_BUILD_TESTS)
     add_test(NAME ocl_pinlib_sqlite_test COMMAND ocl_pinlib_sqlite_test)
   endif()
 endif()
+
+install(
+  TARGETS ocl_pinlib_lmdb ocl_pinlib
+  EXPORT ocl_pinlibTargets
+  ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
+  LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
+  RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
+)
+
+if(TARGET ocl_pinlib_sqlite)
+  install(
+    TARGETS ocl_pinlib_sqlite
+    EXPORT ocl_pinlibTargets
+    LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
+    RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
+  )
+endif()
+
+install(
+  DIRECTORY include/
+  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
+)
+
+install(
+  EXPORT ocl_pinlibTargets
+  FILE ocl_pinlibTargets.cmake
+  NAMESPACE OCL::
+  DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/ocl_pinlib
+)
+
+configure_package_config_file(
+  cmake/ocl_pinlibConfig.cmake.in
+  ${CMAKE_CURRENT_BINARY_DIR}/ocl_pinlibConfig.cmake
+  INSTALL_DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/ocl_pinlib
+)
+
+write_basic_package_version_file(
+  ${CMAKE_CURRENT_BINARY_DIR}/ocl_pinlibConfigVersion.cmake
+  VERSION ${PROJECT_VERSION}
+  COMPATIBILITY SameMajorVersion
+)
+
+install(
+  FILES
+    ${CMAKE_CURRENT_BINARY_DIR}/ocl_pinlibConfig.cmake
+    ${CMAKE_CURRENT_BINARY_DIR}/ocl_pinlibConfigVersion.cmake
+  DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/ocl_pinlib
+)

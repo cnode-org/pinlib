@@ -1,0 +1,12 @@
+@PACKAGE_INIT@
+
+include(CMakeFindDependencyMacro)
+find_dependency(Threads)
+
+if(@OCL_PINLIB_BUILD_SQLITE@)
+  find_dependency(SQLite3)
+endif()
+
+include("${CMAKE_CURRENT_LIST_DIR}/ocl_pinlibTargets.cmake")
+
+check_required_components(ocl_pinlib)

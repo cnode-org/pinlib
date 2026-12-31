@@ -51,6 +51,19 @@ cmake --build build --parallel
 ctest --test-dir build --output-on-failure
 ```
 
+Install the library and CMake package with:
+
+```sh
+cmake --install build --prefix /path/to/prefix
+```
+
+Installed CMake consumers can use the exported targets with:
+
+```cmake
+find_package(ocl_pinlib CONFIG REQUIRED)
+target_link_libraries(my_app PRIVATE OCL::ocl_pinlib)
+```
+
 To disable the optional SQLite module:
 
 ```sh
