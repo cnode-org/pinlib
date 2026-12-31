@@ -5,3 +5,4 @@ cmake-build-*/
 .idea/
 *.swp
 SCRATCHPAD.md
+tests/fixtures/local/
