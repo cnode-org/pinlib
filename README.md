@@ -33,6 +33,9 @@ media, documents, or dataset fragments.
 The SQLite module is an optional inspection adapter. Its `material` vocabulary is a
 convenience surface and does not define the core Pinlib storage contract.
 
+Pinlib is released under the MIT License. The vendored LMDB sources retain their
+original copyright and license notices in `vendor/liblmdb/`.
+
 ## Build
 
 Requirements:
